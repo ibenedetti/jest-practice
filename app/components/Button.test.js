@@ -2,10 +2,22 @@ import { act, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import Button from './Button'
 
-
-test('shows thinking state', async () => {
+const setup = () => {
+  const user = userEvent.setup({
+    advanceTimers: jest.advanceTimersByTime
+  })
   render(<Button />)
-  const btn = screen.getByRole('button')
+  return {
+    user,
+    btn: screen.getByRole('button'),
+    box: screen.getByTestId('box')
+  }
+}
+
+
+
+test('shows "Thinking..." immediately after click', async () => {
+  const { btn } = setup()
 
   await userEvent.click(btn)
 
@@ -20,10 +32,7 @@ describe('with fake timers', () => {
 
 
     test('changes text when clicked', async () => {
-        const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime.bind(jest) })
-        render(<Button />)
-
-        const btn = screen.getByRole('button')
+        const { user, btn } = setup()
     
         await user.click(btn)
 
@@ -36,4 +45,21 @@ describe('with fake timers', () => {
         expect(btn).toHaveTextContent('Clicked!')
     })
 
+    test('box changes colors on button click', async () => {
+        const { user, box, btn } = setup()
+
+        expect (box).toHaveStyle({ background: 'red' })
+
+        await user.click(btn)
+
+        expect(box).toHaveStyle({ background: 'yellow' })
+
+        act(() => {
+            jest.advanceTimersByTime(2000)
+        })
+
+        expect(box).toHaveStyle({ background: 'green' })
+    })
+
 })
+

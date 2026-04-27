@@ -22,8 +22,14 @@ export default function Button() {
   }
 
   return (
-    <button onClick={handleClick} disabled={status !== 'idle'}>
-      {labels[status]}
-    </button>
+    <div>
+      
+      <button onClick={handleClick} disabled={status !== 'idle'}>
+        {labels[status]}
+      </button>
+
+      <div data-testid="box" style={{height: "600px", width: "600px", background: status == 'idle' ? "red" : status == "thinking" ? "yellow" :  "green"}}></div>
+    
+    </div>
   )
 }
